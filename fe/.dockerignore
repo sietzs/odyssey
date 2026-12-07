@@ -1,0 +1,9 @@
+.git
+.next
+.qa
+dist
+node_modules
+tests
+.env*
+*.log
+*.tsbuildinfo

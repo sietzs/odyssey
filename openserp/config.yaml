@@ -1,0 +1,112 @@
+# OpenSERP configuration for the local agent.
+# Mounted read-only into the container at /usr/src/app/config.yaml (see compose.yaml).
+# Reference: https://github.com/karust/openserp/blob/main/config.yaml
+#
+# CAPTCHA strategy (no rebuild needed — just `docker compose up` to apply):
+#   * Lower per-engine rate limits  -> fewer challenges triggered (works now).
+#   * drop_cookies_on_challenge     -> clears stale lane cookies on a challenge (works now).
+#   * 2captcha solver               -> auto-solves reCAPTCHA once you add a key (see below).
+#   * proxies                       -> IP rotation once you add credentials (see below).
+
+server:
+  host: 0.0.0.0
+  port: 7000
+  debug: false
+  verbose: false
+  raw_requests: false   # browser mode: required for CAPTCHA solving + better anti-detection
+  insecure: true
+
+app:
+  log_format: "text"
+  timeout: 15
+  head: false
+  block_resources: "image,font,css,media"
+  block_trackers: true
+  max_processes: 6
+  idle_ttl: 5m
+  mega_timeout: 90s
+
+extract:
+  enabled: true
+  default_mode: auto
+  timeout: 20s
+  max_bytes: 2000000
+  max_concurrent: 2
+
+proxies:
+  allow_request_proxy_url: true
+  # Force one proxy for every engine (uncomment + fill in to use):
+  #global: http://user:pass@host:8080
+  # Advanced: tagged proxy pools; opt an engine in with `proxy: <tag>` below.
+  #entries:
+  #  - url: http://user:pass@res-proxy-1.example:8080
+  #    tags: [google]
+  #  - url: http://user:pass@res-proxy-2.example:8080
+  #    tags: [google]
+  health:
+    failure_threshold: 2
+  lanes:
+    enabled: true
+    max_lanes: 100
+    drop_cookies_on_challenge: true   # clear lane cookies when a CAPTCHA/challenge appears
+
+cache:
+  ttl_seconds: 120
+  max_size: 1000
+
+resilience:
+  max_retries: 1
+  allow_endpoint_fallback: false
+
+cors:
+  enabled: true
+  allow_origins: "*"
+  allow_methods: "GET, POST, OPTIONS"
+  allow_headers: "Origin, Content-Type, Accept, Authorization, X-Use-Proxy, X-Proxy-URL, X-Proxy-Country, X-Proxy-Class, X-Proxy-Provider, X-Proxy-Session-ID, X-Request-ID, X-Tenant, X-Use-Profile"
+  max_age: 86400
+
+# --- CAPTCHA solving (2captcha) -------------------------------------------
+# To enable automatic reCAPTCHA solving:
+#   1) Put your 2captcha.com API key in `2captcha.apikey` below.
+#   2) Set `captcha.solver_enabled` to true.
+# Until both are done the solver stays OFF (safe default). Leaving it on with an
+# empty key would fail container startup, so keep solver_enabled=false until the
+# key is in place.
+2captcha:
+  apikey: ""            # <-- your 2captcha.com API key
+
+captcha:
+  solver_enabled: false # <-- set to true once apikey is filled in
+
+# Per-engine solver flags. They only take effect when captcha.solver_enabled is
+# true, so leaving them on is safe and means every engine is ready the moment
+# you flip the global gate.
+google:
+  rate_requests: 20     # lower rate = fewer CAPTCHA challenges
+  rate_burst: 2
+  captcha: true
+
+yandex:
+  rate_requests: 20
+  rate_burst: 2
+  captcha: true
+
+baidu:
+  rate_requests: 20
+  rate_burst: 2
+  captcha: true
+
+bing:
+  rate_requests: 20
+  rate_burst: 2
+  captcha: true
+
+duckduckgo:
+  rate_requests: 20
+  rate_burst: 2
+  captcha: true
+
+ecosia:
+  rate_requests: 20
+  rate_burst: 2
+  captcha: true

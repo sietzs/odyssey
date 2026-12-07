@@ -1,0 +1,30 @@
+[project]
+name = "local-coding-agent-backend"
+version = "0.1.0"
+description = "Local API for the coding-agent UI"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.123,<1",
+  "httpx>=0.28,<1",
+  "openpyxl>=3.1.5",
+  "playwright>=1.49,<2",
+  "python-docx>=1.2.0",
+  "python-multipart>=0.0.20",
+  "python-pptx>=1.0.2",
+  "uvicorn[standard]>=0.30,<1",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+]

@@ -1,0 +1,35 @@
+# secrets / 서버·모델 접속 정보 — 실제 키가 들어있음
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+known_hosts
+credentials*.json
+data/
+*.db
+*.sqlite*
+
+# deps / build
+node_modules/
+.next/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# 사용자 키·프로젝트 (자리표시 README만 커밋)
+ssh/*
+!ssh/README.txt
+workspace/*
+!workspace/README.txt
+extra-roots/*
+!extra-roots/README.txt
+
+.playwright-mcp/
+
+# README 이미지는 GitHub user-attachments에 호스팅 — 저장소에 넣지 않음
+docs/screenshots/
